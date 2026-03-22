@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ask AI-GC — Attorney-General's Chambers</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #9b1b2a;
+    --red-dark: #7a1220;
+    --red-mid: #b82235;
+    --red-light: #c93344;
+    --red-pale: #f9edef;
+    --red-pale2: #f3dde1;
+    --gold: #c9a84c;
+    --gold-light: #e4c06e;
+    --gold-pale: #fdf8ee;
+    --cream: #f8f6f1;
+    --cream-dark: #ede9e0;
+    --border: #ddd8cd;
+    --text: #1a1a1a;
+    --text-mid: #3d3d3d;
+    --text-muted: #6b6b6b;
+    --white: #ffffff;
+    --shadow-sm: 0 1px 3px rgba(100,0,15,0.07);
+    --shadow-md: 0 4px 16px rgba(100,0,15,0.11);
+    --shadow-lg: 0 8px 36px rgba(100,0,15,0.17);
+    --font-serif: 'Libre Baskerville', Georgia, serif;
+    --font-sans: 'Source Sans 3', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); background: var(--cream); color: var(--text); min-height: 100vh; font-size: 15px; line-height: 1.6; }
+
+  /* ── HEADER ── */
+  .header { background: var(--red); border-bottom: 3px solid var(--gold); }
+  .header-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 40px; }
+  .header-logo { display: flex; align-items: center; gap: 16px; }
+  .logo-crest {
+    width: 52px; height: 52px; background: var(--gold); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-serif); font-size: 15px; color: var(--red-dark);
+    font-weight: 700; letter-spacing: -0.5px; flex-shrink: 0; line-height: 1.1;
+    text-align: center;
+  }
+  .header-title { color: var(--white); }
+  .header-title h1 { font-family: var(--font-serif); font-size: 17px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.2; }
+  .header-title h1 em { font-style: italic; color: var(--gold-light); }
+  .header-title p { font-size: 11px; color: rgba(255,255,255,0.6); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 2px; font-weight: 500; }
+  .header-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(201,168,76,0.18); border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 4px; padding: 6px 14px; color: var(--gold-light);
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;
+  }
+  .badge-dot { width: 7px; height: 7px; background: #4caf50; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+  .header-nav { background: var(--red-dark); padding: 0 40px; display: flex; border-top: 1px solid rgba(255,255,255,0.1); }
+  .nav-item { color: rgba(255,255,255,0.6); font-size: 12.5px; padding: 10px 18px; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; letter-spacing: 0.03em; font-weight: 500; }
+  .nav-item:hover { color: rgba(255,255,255,0.9); }
+  .nav-item.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+
+  /* ── LOADING BAR ── */
+  .loading-bar { display: none; height: 3px; background: linear-gradient(90deg, var(--red) 0%, var(--gold) 40%, var(--red-light) 80%, var(--gold-light) 100%); background-size: 200% 100%; animation: shimmer 1.2s infinite linear; }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  .loading-bar.active { display: block; }
+
+  /* ── MAIN ── */
+  .main { max-width: 1200px; margin: 0 auto; padding: 36px 40px 60px; }
+
+  /* ── PAGE INTRO ── */
+  .page-intro { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-end; justify-content: space-between; }
+  .page-intro-left h2 { font-family: var(--font-serif); font-size: 28px; color: var(--red); font-weight: 700; line-height: 1.1; }
+  .page-intro-left h2 span { color: var(--gold); }
+  .page-intro-left .tagline { font-size: 13px; color: var(--text-muted); margin-top: 5px; }
+  .page-intro-left .tagline strong { color: var(--red); font-weight: 600; }
+  .corpus-stats { display: flex; gap: 24px; }
+  .stat { text-align: right; }
+  .stat-val { font-family: var(--font-serif); font-size: 21px; font-weight: 700; color: var(--red); line-height: 1; }
+  .stat-lbl { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+  /* ── SEARCH BOX ── */
+  .search-section { background: var(--white); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow-md); padding: 24px 28px; margin-bottom: 28px; }
+  .search-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .search-label::before { content: ''; display: inline-block; width: 3px; height: 14px; background: var(--red); border-radius: 2px; }
+  .search-input-row { display: flex; gap: 10px; align-items: stretch; }
+  .search-input {
+    flex: 1; font-family: var(--font-serif); font-size: 15px; color: var(--text);
+    border: 1.5px solid var(--border); border-radius: 4px; padding: 12px 16px;
+    background: var(--cream); outline: none; transition: border-color 0.2s, background 0.2s;
+    resize: none; height: 56px; overflow: hidden; line-height: 1.5;
+  }
+  .search-input:focus { border-color: var(--red); background: var(--white); }
+  .search-btn {
+    background: var(--red); color: var(--white); border: none; border-radius: 4px;
+    padding: 0 24px; font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+    letter-spacing: 0.05em; cursor: pointer; transition: background 0.2s;
+    display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .search-btn:hover { background: var(--red-dark); }
+  .search-filters { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .filter-chip { font-size: 11.5px; padding: 4px 11px; border-radius: 20px; border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; transition: all 0.15s; background: transparent; font-weight: 500; }
+  .filter-chip:hover { border-color: var(--red); color: var(--red); }
+  .filter-chip.active { background: var(--red); color: var(--white); border-color: var(--red); }
+  .sample-queries { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sq-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; flex-shrink: 0; }
+  .sq-chip {
+    font-size: 11.5px; padding: 4px 12px; border-radius: 20px;
+    background: var(--red-pale); border: 1px solid var(--red-pale2);
+    color: var(--red); cursor: pointer; transition: all 0.15s; font-style: italic;
+    max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .sq-chip:hover { background: var(--red); color: var(--white); border-color: var(--red); font-style: normal; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 72px 40px; text-align: center;
+    border: 1.5px dashed var(--red-pale2); border-radius: 8px;
+    background: var(--white);
+  }
+  .empty-logo {
+    width: 72px; height: 72px; background: var(--red-pale); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-serif); font-size: 22px; color: var(--red);
+    font-weight: 700; margin-bottom: 20px; border: 2px solid var(--red-pale2);
+    line-height: 1.1; text-align: center;
+  }
+  .empty-state h3 { font-family: var(--font-serif); font-size: 20px; color: var(--red); margin-bottom: 8px; }
+  .empty-state h3 em { font-style: italic; }
+  .empty-state p { font-size: 13.5px; color: var(--text-muted); max-width: 420px; line-height: 1.7; }
+  .empty-state p strong { color: var(--red); }
+
+  /* ── RESPONSE LAYOUT ── */
+  .response-layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+  /* ── ANSWER PANEL ── */
+  .answer-panel { background: var(--white); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow-sm); overflow: hidden; }
+  .answer-header { background: var(--red); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .answer-header-left { display: flex; align-items: center; gap: 10px; }
+  .ai-icon { width: 30px; height: 30px; background: var(--gold); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 11px; font-weight: 700; color: var(--red-dark); line-height: 1; text-align: center; }
+  .answer-header h3 { color: var(--white); font-size: 13px; font-weight: 600; letter-spacing: 0.04em; }
+  .answer-header p { color: rgba(255,255,255,0.5); font-size: 11px; }
+  .confidence-badge { background: rgba(201,168,76,0.2); border: 1px solid rgba(201,168,76,0.45); color: var(--gold-light); font-size: 11px; padding: 4px 10px; border-radius: 3px; font-weight: 600; letter-spacing: 0.06em; }
+  .answer-body { padding: 24px 28px; }
+  .answer-query { font-family: var(--font-serif); font-size: 14px; font-style: italic; color: var(--text-muted); padding: 10px 14px; border-left: 3px solid var(--gold); background: var(--cream); margin-bottom: 20px; border-radius: 0 3px 3px 0; }
+  .answer-text { font-size: 14.5px; line-height: 1.78; color: var(--text-mid); }
+  .answer-text p { margin-bottom: 14px; }
+  .answer-text h4 { font-family: var(--font-serif); font-size: 15px; color: var(--red); margin: 20px 0 8px; font-weight: 700; }
+  .answer-text strong { color: var(--text); font-weight: 600; }
+  .answer-text ul, .answer-text ol { padding-left: 20px; margin-bottom: 14px; }
+  .answer-text li { margin-bottom: 6px; }
+
+  /* ── CITATIONS ── */
+  .cite {
+    display: inline; background: rgba(155,27,42,0.08); border: 1px solid rgba(155,27,42,0.22);
+    border-radius: 3px; padding: 1px 6px; font-size: 12px; color: var(--red);
+    cursor: pointer; font-family: var(--font-sans); font-weight: 600;
+    transition: all 0.15s; vertical-align: baseline; white-space: nowrap;
+  }
+  .cite:hover { background: var(--red); color: var(--white); border-color: var(--red); }
+
+  /* ── SOURCES PANEL ── */
+  .sources-panel { display: flex; flex-direction: column; gap: 16px; }
+  .sources-section { background: var(--white); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-sm); }
+  .sources-header { padding: 11px 16px; background: var(--cream-dark); border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 7px; }
+  .sdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .sdot-agc { background: var(--red); }
+  .sdot-court { background: #444; }
+  .sdot-ext { background: var(--gold); }
+  .source-item { padding: 12px 16px; border-bottom: 1px solid var(--cream-dark); cursor: pointer; transition: background 0.15s; display: flex; gap: 10px; align-items: flex-start; }
+  .source-item:last-child { border-bottom: none; }
+  .source-item:hover { background: var(--cream); }
+  .source-num { font-size: 10.5px; font-weight: 700; color: var(--white); background: var(--red); border-radius: 3px; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; font-family: var(--font-sans); }
+  .source-num.dark { background: #444; }
+  .source-num.gold { background: var(--gold); color: var(--red-dark); }
+  .source-info { flex: 1; min-width: 0; }
+  .source-title { font-size: 12.5px; font-weight: 600; color: var(--red-dark); line-height: 1.3; margin-bottom: 3px; }
+  .source-meta { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+  .source-type { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 2px; font-weight: 600; letter-spacing: 0.05em; margin-top: 4px; text-transform: uppercase; }
+  .type-agc { background: rgba(155,27,42,0.1); color: var(--red); }
+  .type-court { background: rgba(50,50,50,0.1); color: #333; }
+  .type-ext { background: rgba(201,168,76,0.18); color: #7a6020; }
+
+  /* ── MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(60,5,12,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 32px; backdrop-filter: blur(2px); }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--white); border-radius: 6px; box-shadow: var(--shadow-lg); width: 100%; max-width: 800px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); animation: modalIn 0.2s ease; }
+  @keyframes modalIn { from{opacity:0;transform:translateY(12px) scale(0.98)} to{opacity:1;transform:none} }
+  .modal-header { background: var(--red); padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .modal-header-left { display: flex; align-items: center; gap: 12px; }
+  .modal-doc-icon { width: 36px; height: 36px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .modal-title { color: var(--white); }
+  .modal-title h3 { font-family: var(--font-serif); font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .modal-title p { font-size: 11.5px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .modal-close { width: 30px; height: 30px; background: rgba(255,255,255,0.12); border: none; border-radius: 4px; color: rgba(255,255,255,0.75); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; flex-shrink: 0; }
+  .modal-close:hover { background: rgba(255,255,255,0.22); color: white; }
+  .modal-toolbar { background: var(--cream-dark); border-bottom: 1px solid var(--border); padding: 9px 22px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; flex-wrap: wrap; gap: 8px; }
+  .modal-toolbar-left { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tool-btn { font-size: 11.5px; padding: 5px 12px; border-radius: 3px; border: 1px solid var(--border); background: var(--white); color: var(--text-muted); cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.15s; font-weight: 500; }
+  .tool-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-pale); }
+  .ocr-badge { font-size: 11px; display: flex; align-items: center; gap: 6px; color: #2e7d32; background: rgba(46,125,50,0.1); border: 1px solid rgba(46,125,50,0.25); padding: 4px 10px; border-radius: 3px; font-weight: 600; }
+  .modal-body { flex: 1; overflow-y: auto; padding: 28px 32px; }
+  .doc-content { max-width: 680px; margin: 0 auto; }
+  .doc-stamp { border: 2px solid var(--red); border-radius: 4px; padding: 14px 18px; margin-bottom: 24px; display: flex; align-items: center; gap: 14px; background: var(--red-pale); }
+  .doc-stamp-logo { width: 44px; height: 44px; background: var(--red); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 12px; color: var(--gold-light); font-weight: 700; flex-shrink: 0; line-height: 1.1; text-align: center; }
+  .doc-stamp-text { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .doc-stamp-text strong { color: var(--red-dark); font-size: 13px; font-weight: 600; }
+  .doc-classification { display: inline-block; background: rgba(155,27,42,0.1); border: 1px solid rgba(155,27,42,0.3); color: var(--red); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 10px; border-radius: 3px; margin-bottom: 20px; }
+  .doc-title { font-family: var(--font-serif); font-size: 19px; font-weight: 700; color: var(--red-dark); line-height: 1.35; margin-bottom: 6px; }
+  .doc-subtitle { font-size: 13.5px; color: var(--text-muted); margin-bottom: 20px; }
+  .doc-meta-row { display: flex; gap: 24px; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; }
+  .doc-meta-item { font-size: 12px; }
+  .doc-meta-item span { color: var(--text-muted); }
+  .doc-meta-item strong { color: var(--text); font-weight: 600; }
+  .doc-body { font-size: 14px; line-height: 1.8; color: var(--text-mid); }
+  .doc-body p { margin-bottom: 14px; }
+  .doc-body h4 { font-family: var(--font-serif); font-size: 15px; color: var(--red-dark); margin: 22px 0 8px; font-weight: 700; }
+  .doc-body .highlight { background: var(--gold-pale); border-left: 3px solid var(--gold); padding: 12px 16px; border-radius: 0 4px 4px 0; margin: 16px 0; font-style: italic; }
+  .doc-body ol, .doc-body ul { padding-left: 20px; margin-bottom: 14px; }
+  .doc-body li { margin-bottom: 6px; }
+  .ocr-notice { display: flex; align-items: center; gap: 8px; background: rgba(46,125,50,0.07); border: 1px solid rgba(46,125,50,0.2); padding: 8px 14px; border-radius: 4px; font-size: 12px; color: #2e7d32; margin-bottom: 20px; font-weight: 500; }
+
+  /* ── FOOTER ── */
+  .footer { background: var(--red-dark); color: rgba(255,255,255,0.5); text-align: center; padding: 16px; font-size: 11.5px; border-top: 2px solid var(--gold); letter-spacing: 0.03em; }
+  .footer strong { color: rgba(255,255,255,0.75); }
+  .footer em { color: var(--gold-light); font-style: italic; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-top">
+    <div class="header-logo">
+      <div class="logo-crest">AI-GC</div>
+      <div class="header-title">
+        <h1>Attorney-General's Chambers &mdash; <em>Ask AI-GC</em></h1>
+        <p>AI General Counsel &bull; Precedent Intelligence &bull; Internal Use Only</p>
+      </div>
+    </div>
+    <div class="header-badge">
+      <div class="badge-dot"></div>
+      Live &bull; Restricted Access
+    </div>
+  </div>
+  <nav class="header-nav">
+    <div class="nav-item active">Ask AI-GC</div>
+    <div class="nav-item">My Queries</div>
+    <div class="nav-item">Saved Authorities</div>
+    <div class="nav-item">Upload Document</div>
+    <div class="nav-item">Admin</div>
+  </nav>
+</header>
+
+<div class="loading-bar" id="loadingBar"></div>
+
+<main class="main">
+
+  <!-- PAGE INTRO -->
+  <div class="page-intro">
+    <div class="page-intro-left">
+      <h2>Ask <span>AI-GC</span></h2>
+      <p class="tagline">Your <strong>AI General Counsel</strong> — search across AGC past advice, case authorities, legislation and external commentary using natural language</p>
+    </div>
+    <div class="corpus-stats">
+      <div class="stat"><div class="stat-val">24,817</div><div class="stat-lbl">AGC Precedents</div></div>
+      <div class="stat"><div class="stat-val">182,340</div><div class="stat-lbl">Court Judgments</div></div>
+      <div class="stat"><div class="stat-val">9,204</div><div class="stat-lbl">External Sources</div></div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-section">
+    <div class="search-label">Ask AI-GC anything</div>
+    <div class="search-input-row">
+      <textarea class="search-input" id="searchInput" placeholder="e.g. To what extent does proportionality form the basis of judicial review under Singapore administrative law?" rows="1"></textarea>
+      <button class="search-btn" id="searchBtn" onclick="runSearch()">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+        Ask AI-GC
+      </button>
+    </div>
+    <div class="search-filters">
+      <button class="filter-chip active">All Sources</button>
+      <button class="filter-chip">AGC Past Advice</button>
+      <button class="filter-chip">Singapore Cases</button>
+      <button class="filter-chip">Legislation</button>
+      <button class="filter-chip">Commonwealth Cases</button>
+      <button class="filter-chip">Law Review Articles</button>
+      <button class="filter-chip">Law Firm Newsletters</button>
+    </div>
+    <div class="sample-queries">
+      <span class="sq-label">Try asking:</span>
+      <span class="sq-chip" onclick="askSample(0)">Proportionality as basis of judicial review under Singapore admin law</span>
+      <span class="sq-chip" onclick="askSample(1)">How may the Government rectify something done illegally in the past?</span>
+      <span class="sq-chip" onclick="askSample(2)">Must an out-of-time statutory appeal be filed to exhaust remedies for JR?</span>
+    </div>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <div id="emptyState" class="empty-state">
+    <div class="empty-logo">AI-GC</div>
+    <h3>Welcome to <em>Ask AI-GC</em></h3>
+    <p>Your <strong>AI General Counsel</strong> is ready. Type a legal question above — or click one of the sample queries — to receive an AI-synthesised answer grounded in AGC precedents, Singapore case law and external legal commentary.</p>
+  </div>
+
+  <div id="responseArea" class="response-layout" style="display:none;"></div>
+
+</main>
+
+<footer class="footer">
+  <strong>Attorney-General's Chambers</strong> &mdash; <em>Ask AI-GC</em> (AI General Counsel) &bull; RESTRICTED &bull; For authorised AGC officers only &bull; All queries are logged &bull; &copy; 2026 Government of Singapore
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div class="modal-doc-icon" id="modalIcon"></div>
+        <div class="modal-title">
+          <h3 id="modalTitle"></h3>
+          <p id="modalMeta"></p>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModalBtn()">&#x2715;</button>
+    </div>
+    <div class="modal-toolbar">
+      <div class="modal-toolbar-left">
+        <button class="tool-btn">⬇ Download PDF</button>
+        <button class="tool-btn">🖨 Print</button>
+        <button class="tool-btn">🔗 Copy Citation</button>
+        <button class="tool-btn">📌 Save to Matter</button>
+      </div>
+      <div class="ocr-badge" id="ocrBadge" style="display:none;">✓ OCR Processed &bull; Fully Searchable</div>
+    </div>
+    <div class="modal-body"><div class="doc-content" id="modalContent"></div></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DOCUMENT LIBRARY
+// ─────────────────────────────────────────────
+const docs = {
+  // ── QUERY 1 SOURCES ──
+  agc_jr_prop: {
+    title: "Ministerial Discretion and the Grounds of Judicial Review",
+    meta: "AG/LA/GM19/0341 · Legal Advisory Division · Internal Restricted",
+    icon: "🔒", iconBg: "rgba(155,27,42,0.15)", ocr: false,
+    classification: "RESTRICTED — AGC INTERNAL",
+    subtitle: "Legal Advisory Note on the Applicable Standard of Review for Challenges to Ministerial Discretion",
+    fields: [["Reference","AG/LA/GM19/0341"],["Division","Legal Advisory"],["Author","Deputy Secretary-General (Legal)"],["Date","14 August 2019"],["Matter Type","Administrative Law — Judicial Review"],["Status","Active Precedent"]],
+    body: `<h4>1. Purpose</h4><p>This note sets out AGC's considered position on the applicable standard of judicial review when a public authority exercises a statutory discretion, with particular reference to Ministerial discretion in the context of internal security and public order.</p><h4>2. Baseline Standard: Wednesbury Unreasonableness</h4><p>The Court of Appeal in <em>Chng Suan Tze v Minister for Home Affairs</em> [1988] 2 SLR(R) 525 affirmed that Singapore courts will review the exercise of administrative discretion on grounds of illegality, irrationality and procedural impropriety. The rationality limb — Wednesbury unreasonableness — remains the primary ground for substantive review.</p><div class="highlight">"The threshold is deliberately high so as to preserve the appropriate constitutional allocation of decision-making authority between the courts and the executive."</div><h4>3. Proportionality: Current Advisory Position (as at 2019)</h4><p>As at the date of this advice, proportionality has not been recognised as a standalone ground of review in Singapore for decisions not engaging fundamental constitutional rights. Officers should advise accordingly.<br><em>Note: Read alongside AG/LS/GM23/012 and GG v SG [2024] 2 SLR 1201, which has materially developed the law in the constitutional rights context.</em></p><h4>4. Legitimate Expectations</h4><p>Where a public authority has made a clear and unambiguous representation upon which an applicant has reasonably relied, proportionality considerations may be relevant to whether frustration of that expectation is justified.</p>`
+  },
+  agc_jr_sem: {
+    title: "Seminar Notes: Proportionality in Singapore Administrative Law — Post-2023 Developments",
+    meta: "AG/LS/GM23/012 · AGC Legal Seminar Series · December 2023",
+    icon: "📋", iconBg: "rgba(155,27,42,0.12)", ocr: false,
+    classification: "INTERNAL — AGC LEGAL SEMINAR SERIES",
+    subtitle: "Notes from the AGC Legal Seminar on Administrative Law, 8 December 2023",
+    fields: [["Reference","AG/LS/GM23/012"],["Series","AGC Legal Seminar Series 2023"],["Presenter","Deputy Solicitor-General (Civil)"],["Date","8 December 2023"],["Attendees","Legal Advisory Division, Civil Division"],["Circulation","Internal — All AGC Officers"]],
+    body: `<h4>Overview</h4><p>This seminar examined the emerging trajectory of proportionality review in Singapore, with particular focus on developments in the High Court through 2021–2023 and the anticipated hearing before the Court of Appeal in <em>GG v SG</em>.</p><h4>Key Themes Discussed</h4><ol><li><strong>The constitutional-administrative divide:</strong> Courts have been careful to confine proportionality to cases where constitutional rights are directly engaged.</li><li><strong>Intensified Wednesbury:</strong> Several High Court decisions in 2022–2023 appeared to apply a more searching version of irrationality review without expressly adopting proportionality.</li><li><strong>Structuring proportionality submissions:</strong> Where a constitutional right is engaged, the submission should address (a) legitimate aim, (b) rational connection, (c) necessity/minimum impairment, and (d) fair balance.</li></ol><div class="highlight">The Deputy Solicitor-General noted: "We should not assume that Wednesbury and proportionality will remain on separate tracks indefinitely. Officers advising on significant JR risk should consider how the decision record would fare under both standards."</div><h4>Action Points</h4><p>Officers were requested to review past advice on Ministerial discretion matters (see AG/LA/GM19/0341) in light of anticipated developments following the Court of Appeal decision.</p>`
+  },
+  gg_v_sg: {
+    title: "GG v SG [2024] 2 SLR 1201",
+    meta: "Court of Appeal · [2024] SGCA 14 · eLitigation",
+    icon: "⚖️", iconBg: "rgba(80,10,20,0.1)", ocr: false,
+    classification: "PUBLIC JUDGMENT — COURT OF APPEAL",
+    subtitle: "Proportionality as a Ground of Judicial Review — Constitutional Rights Context",
+    fields: [["Citation","[2024] 2 SLR 1201 / [2024] SGCA 14"],["Court","Court of Appeal"],["Coram","CJ Sundaresh Menon, JA Judith Prakash, JA Steven Chong"],["Judgment Date","14 February 2024"],["Source","eLitigation / LawNet"]],
+    body: `<h4>Held</h4><ol><li>Where a decision directly engages a fundamental constitutional right, the court applies proportionality review in four stages: (a) legitimate aim; (b) rational connection; (c) necessity/minimum impairment; (d) fair balance. (<em>GG v SG</em> at [87]–[102])</li><li>The proportionality standard does not apply to administrative decisions not engaging fundamental constitutional rights. Wednesbury remains the standard. (at [115])</li><li>On the facts, the measure failed at stage (c). Decision quashed and remitted. (at [123]–[141])</li></ol><div class="highlight">"We affirm that proportionality, as understood in the constitutional context, is now part of Singapore law. Its domain is, however, confined to cases where fundamental constitutional liberties are in play." — CJ Sundaresh Menon at [116]</div>`
+  },
+  syed_suhail: {
+    title: "Syed Suhail bin Syed Zin v AG [2021] 5 SLR 472",
+    meta: "High Court · [2021] SGHC 93 · eLitigation",
+    icon: "⚖️", iconBg: "rgba(80,10,20,0.1)", ocr: false,
+    classification: "PUBLIC JUDGMENT — HIGH COURT",
+    subtitle: "First judicial recognition of proportionality in Singapore (HC level)",
+    fields: [["Citation","[2021] 5 SLR 472 / [2021] SGHC 93"],["Court","High Court (General Division)"],["Judge","Justice Valerie Thean"],["Judgment Date","30 April 2021"],["Source","eLitigation / LawNet"]],
+    body: `<h4>Held (allowing the application in part)</h4><ol><li>Proportionality, as a distinct ground of review in the constitutional rights context, has strong jurisprudential support. (at [44]–[56])</li><li>The court declined to formally adopt proportionality as a standalone ground at HC level, applying instead an intensified form of Wednesbury review. (at [57])</li><li>The supervision conditions were found excessive on the intensified standard and were varied.</li></ol><div class="highlight">"I am of the view that the proportionality framework offers a more principled and transparent analytical structure for reviewing decisions that directly engage constitutional rights." — Justice Valerie Thean at [52]</div>`
+  },
+  rajah_prop: {
+    title: "Proportionality in Singapore Administrative Law: After GG v SG",
+    meta: "Rajah & Tann Client Alert · March 2024",
+    icon: "📰", iconBg: "rgba(201,168,76,0.15)", ocr: false,
+    classification: "EXTERNAL — LAW FIRM CLIENT ALERT",
+    subtitle: "Rajah & Tann Singapore LLP — Administrative & Public Law Practice Group",
+    fields: [["Publication","Rajah & Tann Client Alert"],["Date","March 2024"],["Authors","Partner, Administrative & Public Law; Senior Associate"],["Source","www.rajahtan.com/knowledge"]],
+    body: `<h4>Summary</h4><p>The Court of Appeal's decision in <em>GG v SG</em> marks a watershed moment in Singapore administrative law, formally endorsing proportionality review in a carefully bounded constitutional rights context.</p><h4>Practical Implications</h4><ol><li><strong>Decision records:</strong> Where constitutional rights may be engaged, records should address the four-stage proportionality enquiry and marshal evidence that less restrictive alternatives were considered.</li><li><strong>Licensing and regulatory decisions:</strong> Decisions restricting Art. 9 or Art. 14 rights are most exposed.</li><li><strong>Litigation strategy:</strong> In JR proceedings where proportionality is pleaded, government affidavits should respond to each stage of the enquiry.</li></ol><div class="highlight">"The decision in GG v SG is significant but measured. Singapore has not adopted comprehensive proportionality review. It has, however, signalled that constitutional rights demand a more rigorous justificatory framework."</div>`
+  },
+
+  // ── QUERY 2 SOURCES ──
+  agc_retro_val: {
+    title: "Retrospective Validation of Past Government Acts: Mechanisms and Limits",
+    meta: "AG/LA/GM21/0088 · Legal Advisory Division · Internal Restricted",
+    icon: "🔒", iconBg: "rgba(155,27,42,0.15)", ocr: false,
+    classification: "RESTRICTED — AGC INTERNAL",
+    subtitle: "Advisory Note on Retrospective Legislation, Validation Acts and Curative Provisions",
+    fields: [["Reference","AG/LA/GM21/0088"],["Division","Legal Advisory"],["Author","Senior State Counsel"],["Date","22 March 2021"],["Matter Type","Constitutional Law — Retrospective Legislation"],["Status","Active Precedent"]],
+    body: `<h4>1. The Problem</h4><p>Occasionally, public authorities act without legal authority — whether through misinterpretation of statutory powers, procedural non-compliance, or an oversight in the enabling legislation. Where such acts have already taken effect and cannot practically be undone, the Government may wish to retrospectively legitimise them.</p><h4>2. Mechanisms Available</h4><p>There are four principal mechanisms by which past illegality may be cured:</p><ol><li><strong>Retrospective validation legislation:</strong> Parliament enacts a statute that deems the past act to have been lawfully done. Singapore has used this device in, e.g., the <em>Land Acquisition (Amendment) Act 1987</em> and the <em>Income Tax (Amendment) Act 2003</em>. The legislature's power to do so is wide, subject to constitutional limits.</li><li><strong>Curative provisions in omnibus legislation:</strong> Validation clauses are inserted into an existing Act as amendments, curing identified past irregularities.</li><li><strong>Prerogative of mercy / executive clemency:</strong> Limited to criminal contexts and does not cure the legal invalidity of administrative acts.</li><li><strong>Prospective re-enactment:</strong> Parliament re-enacts the enabling power clearly and expressly. This cures future acts but does not legitimate the past ones.</li></ol><h4>3. Constitutional Constraints</h4><p>Retrospective validation legislation is constitutionally permissible in Singapore subject to Art. 9(1) (personal liberty) and Art. 12(1) (equal protection). The court in <em>Lim Meng Suang v AG</em> [2015] 1 SLR 26 confirmed that Parliament may legislate retrospectively provided it does not arbitrarily deprive persons of vested rights without just cause. See also AG/CIV/GM20/0055 for a worked example involving a retrospective licensing cure.</p><div class="highlight">"There is no blanket prohibition on retrospective legislation in Singapore. Parliamentary sovereignty permits the legislature to alter the legal consequences of past events, provided constitutional rights are not transgressed in a manner that fails proportionality review." — Senior State Counsel, internal memorandum, 2021</div><h4>4. Recommendations</h4><p>Before recommending retrospective validation, officers should: (a) identify the precise nature and scope of the illegality; (b) assess whether any third-party vested rights have crystallised; (c) consider whether validation legislation would withstand a constitutional challenge; and (d) consult with the relevant Ministry on whether prospective rectification (without retrospective validation) would achieve the Government's policy objective.</p>`
+  },
+  agc_retro_eg: {
+    title: "Retrospective Cure of Licensing Irregularity — Worked Memorandum",
+    meta: "AG/CIV/GM20/0055 · Civil Division · Internal Restricted",
+    icon: "🔒", iconBg: "rgba(155,27,42,0.15)", ocr: false,
+    classification: "RESTRICTED — AGC INTERNAL",
+    subtitle: "Worked Example: Retrospective Validation of Unlicensed Regulatory Activity",
+    fields: [["Reference","AG/CIV/GM20/0055"],["Division","Civil Division"],["Supervising SC","Deputy Solicitor-General (Civil)"],["Date","7 July 2020"],["Matter Type","Administrative Law — Retrospective Validation"]],
+    body: `<h4>Background</h4><p>A statutory board had been exercising licensing functions under delegated authority that, upon review, was found to have been improperly delegated under the parent Act. Several hundred licences had been issued over a three-year period. The board sought AGC's advice on how to cure the position.</p><h4>AGC's Advice</h4><p>AGC advised that the most legally secure course was to introduce a validation provision in the parent Act by way of amendment, deeming all licences issued during the relevant period to have been validly issued. The provision should be drafted to: (a) specify the period of validation with precision; (b) preserve any rights that had accrued to licensees; and (c) not prejudice pending litigation.</p><h4>Key Drafting Considerations</h4><ol><li>The validation clause should operate as a statutory fiction, not a prospective grant of authority.</li><li>Care should be taken not to validate acts that were ultra vires on additional grounds unconnected to the delegation defect.</li><li>A savings clause should preserve the right of any person who had obtained judicial review relief prior to the Act's passage.</li></ol><div class="highlight">The validation provision was enacted as section 47A of the parent Act. No constitutional challenge was mounted. The approach in this matter is commended as a model for similar situations.</div>`
+  },
+  lim_meng: {
+    title: "Lim Meng Suang v AG [2015] 1 SLR 26",
+    meta: "Court of Appeal · [2014] SGCA 53 · LawNet",
+    icon: "⚖️", iconBg: "rgba(80,10,20,0.1)", ocr: false,
+    classification: "PUBLIC JUDGMENT — COURT OF APPEAL",
+    subtitle: "Retrospective Legislation — Constitutional Limits — Art. 9 and Art. 12",
+    fields: [["Citation","[2015] 1 SLR 26 / [2014] SGCA 53"],["Court","Court of Appeal"],["Judgment Date","28 October 2014"],["Source","LawNet"]],
+    body: `<h4>Relevance to Retrospective Validation</h4><p>Although the primary issue in <em>Lim Meng Suang</em> concerned the constitutionality of s 377A of the Penal Code, the Court of Appeal made important observations about the limits of parliamentary power to alter the legal character of past acts. The Court confirmed that Parliament's legislative power is wide but subject to Art. 9(1) and Art. 12(1) of the Constitution.</p><div class="highlight">"Parliament may legislate retrospectively: this power is inherent in the doctrine of parliamentary sovereignty as received in Singapore. It may alter the legal consequences of past events, validate past acts, or extinguish rights that had not yet fully vested. It may not, however, do so in a manner that arbitrarily deprives individuals of vested rights without rational basis." — at [63]</div><h4>Implications</h4><p>Retrospective validation of Government acts is constitutionally permissible as a matter of principle. Officers drafting validation provisions should satisfy themselves that no third-party vested right is being arbitrarily extinguished and that any differential treatment of affected persons can be rationally justified.</p>`
+  },
+  slw_retro: {
+    title: "Retrospective Legislation and the Rule of Law in Singapore",
+    meta: "Singapore Law Watch Commentary · December 2021",
+    icon: "🎓", iconBg: "rgba(201,168,76,0.15)", ocr: false,
+    classification: "EXTERNAL — ACADEMIC COMMENTARY",
+    subtitle: "Singapore Academy of Law — Singapore Law Watch",
+    fields: [["Publication","Singapore Law Watch Commentary"],["Date","December 2021"],["Author","Associate Prof., NUS Faculty of Law"],["Source","www.singaporelawwatch.sg"]],
+    body: `<h4>Summary</h4><p>This commentary examines the constitutional status of retrospective legislation in Singapore, with particular focus on the use of validation acts by the Government to cure past procedural defects and ultra vires acts by public authorities.</p><h4>Key Points</h4><ol><li>Singapore's constitutional tradition does not contain a blanket prohibition on retrospective legislation, unlike the position in some Commonwealth jurisdictions where such legislation is treated with heightened judicial suspicion.</li><li>The courts have consistently upheld validation provisions where they are directed at curing procedural or technical defects, as distinct from legislation designed to reverse judicial findings adverse to the Government in ongoing litigation.</li><li>The latter category raises more acute rule-of-law concerns and may attract closer judicial scrutiny, particularly where Art. 9 liberty rights are engaged.</li></ol><div class="highlight">"The line between legitimate validation legislation and constitutionally suspect retrospective lawmaking is not always easy to draw. The clearest cases of permissible validation are those where the illegality is technical, the affected parties' expectations were not seriously disrupted, and no litigation is being pre-empted."</div>`
+  },
+
+  // ── QUERY 3 SOURCES ──
+  agc_exhaust: {
+    title: "Exhaustion of Remedies in Judicial Review: Statutory Appeals and Out-of-Time Applications",
+    meta: "AG/LA/GM22/0173 · Legal Advisory Division · Internal Restricted",
+    icon: "🔒", iconBg: "rgba(155,27,42,0.15)", ocr: false,
+    classification: "RESTRICTED — AGC INTERNAL",
+    subtitle: "Advisory Note on the Exhaustion Requirement and the Treatment of Statutory Appeal Procedures",
+    fields: [["Reference","AG/LA/GM22/0173"],["Division","Legal Advisory"],["Author","Senior State Counsel"],["Date","9 September 2022"],["Matter Type","Judicial Review — Procedure"],["Status","Active Precedent"]],
+    body: `<h4>1. The Exhaustion Requirement</h4><p>An applicant for judicial review is generally expected to exhaust available alternative remedies before invoking the court's supervisory jurisdiction. Where Parliament has established a statutory appeal mechanism, the court will ordinarily decline to exercise its JR jurisdiction until that mechanism has been utilised.</p><h4>2. Does Exhaustion Require Filing an Out-of-Time Appeal?</h4><p>This is the key question addressed in this note. The short answer is: <strong>no</strong>, in most circumstances. An applicant is not required to file a statutory appeal that is plainly out of time as a precondition to obtaining leave for judicial review. The exhaustion requirement applies to remedies that are <em>available</em> to the applicant; a time-barred appeal is not, without more, an available remedy.</p><h4>3. The Principle from the Cases</h4><p>This position is supported by <em>Borissik Svetlana v Urban Redevelopment Authority</em> [2009] 4 SLR(R) 1067, <em>Chai Chwan v Singapore Medical Council</em> [2009] SGHC 115, and most recently <em>Loh Kah Chye v AG</em> [2023] SGHC 201. In each case, the court held that the exhaustion doctrine does not require an applicant to pursue a hopeless or time-barred statutory appeal, since such an appeal is not a meaningful alternative remedy.</p><h4>4. Important Qualification</h4><p>Where the statutory appeal process includes a power for the appellate body to grant an extension of time, the applicant may be expected to at least attempt to obtain such an extension before resorting to judicial review. Whether the attempt must be made will depend on: (a) whether an extension is realistically obtainable on the facts; (b) the reasons for the delay; and (c) whether the JR challenge is directed at the original decision or at a procedural irregularity in the appeal process itself. See AG/CIV/GM23/0041 for a worked example.</p><div class="highlight">"The exhaustion requirement is a rule of prudence and comity, not a jurisdictional bar. It will not be applied mechanically to require futile steps. An out-of-time statutory appeal that has no realistic prospect of being admitted is not a remedy that must be exhausted." — Senior State Counsel, AG/LA/GM22/0173, at para 18</div>`
+  },
+  agc_exhaust2: {
+    title: "Exhaustion and Extension of Time — Worked Memorandum",
+    meta: "AG/CIV/GM23/0041 · Civil Division · Internal Restricted",
+    icon: "🔒", iconBg: "rgba(155,27,42,0.15)", ocr: false,
+    classification: "RESTRICTED — AGC INTERNAL",
+    subtitle: "Worked Example: Whether Applicant Must Seek Extension of Time Before Filing JR",
+    fields: [["Reference","AG/CIV/GM23/0041"],["Division","Civil Division"],["Supervising SC","Deputy Solicitor-General (Civil)"],["Date","14 February 2023"],["Matter Type","Judicial Review — Exhaustion of Remedies"]],
+    body: `<h4>Background</h4><p>An applicant sought judicial review of a licensing decision, having failed to file a statutory appeal within the prescribed 30-day period. The appeal body had a general discretion to extend time. AGC was asked whether the Government could resist the JR application on the ground that the applicant had not exhausted remedies by at least applying for an extension of time to the appeal body.</p><h4>AGC's Advice</h4><p>AGC advised that the Government's position on exhaustion would depend on whether an extension was realistically obtainable. On the facts, the delay was over eight months and the applicant had given no good reason for the delay. AGC advised that the Government should argue that the applicant was obliged to seek an extension of time from the appeal body before resorting to JR, and that failure to do so supported the conclusion that the JR application was premature.</p><h4>Outcome</h4><p>The High Court agreed and refused leave for JR, holding that the applicant had not exhausted remedies because an extension of time from the appeal body was not plainly unobtainable on the facts and the applicant had not even attempted to obtain one.</p><div class="highlight">This matter illustrates that the exhaustion requirement is not extinguished merely because the time for an appeal has expired. Where the appeal body has a broad extension of time discretion and the applicant has not even attempted to invoke it, the court may decline JR on exhaustion grounds.</div>`
+  },
+  borissik: {
+    title: "Borissik Svetlana v Urban Redevelopment Authority [2009] 4 SLR(R) 1067",
+    meta: "High Court · [2009] SGHC 154 · LawNet",
+    icon: "⚖️", iconBg: "rgba(80,10,20,0.1)", ocr: false,
+    classification: "PUBLIC JUDGMENT — HIGH COURT",
+    subtitle: "Judicial Review — Exhaustion of Remedies — Time-barred statutory appeal",
+    fields: [["Citation","[2009] 4 SLR(R) 1067 / [2009] SGHC 154"],["Court","High Court"],["Judge","Justice Philip Pillai"],["Judgment Date","17 July 2009"],["Source","LawNet"]],
+    body: `<h4>Headnote</h4><p>The applicant sought judicial review of a URA planning decision, having failed to appeal to the Minister within the prescribed period. The court considered whether the failure to appeal precluded JR on exhaustion grounds.</p><h4>Held</h4><ol><li>The exhaustion doctrine requires an applicant to pursue available statutory remedies before seeking judicial review. An appeal that is plainly out of time and for which no extension is realistically available is not an "available" remedy for this purpose. (at [28])</li><li>On the facts, the appeal period had expired and there was no evidence that an extension was obtainable. The exhaustion requirement was accordingly satisfied notwithstanding the failure to appeal, and JR leave was not refused on exhaustion grounds.</li></ol><div class="highlight">"I do not read the exhaustion principle as requiring an applicant to pursue an appeal that has no realistic prospect of being heard on its merits. Such an interpretation would reduce the doctrine to an instrument of procedural attrition." — Justice Philip Pillai at [28]</div>`
+  },
+  loh_kah_chye: {
+    title: "Loh Kah Chye v Attorney-General [2023] SGHC 201",
+    meta: "High Court · [2023] SGHC 201 · eLitigation",
+    icon: "⚖️", iconBg: "rgba(80,10,20,0.1)", ocr: false,
+    classification: "PUBLIC JUDGMENT — HIGH COURT",
+    subtitle: "Judicial Review — Exhaustion — Extension of Time Discretion in Appeal Body",
+    fields: [["Citation","[2023] SGHC 201"],["Court","High Court (General Division)"],["Judge","Justice Audrey Lim"],["Judgment Date","28 July 2023"],["Source","eLitigation"]],
+    body: `<h4>Facts</h4><p>The applicant sought leave for judicial review of a regulatory decision, having failed to file a statutory appeal within the 21-day period. The regulatory tribunal had a broad discretion to admit late appeals. The applicant did not apply to the tribunal for an extension of time before filing the JR application.</p><h4>Held (refusing leave)</h4><ol><li>The exhaustion doctrine does not operate as a rigid bar requiring all applicants to have filed a statutory appeal, but it does require applicants to pursue meaningful alternatives before resorting to the supervisory jurisdiction of the court. (at [31])</li><li>Where a statutory appeal body has a broad discretion to grant extensions of time, and the applicant's delay is not obviously fatal, the applicant must at least attempt to invoke that discretion before filing for JR. (at [38])</li><li>On the facts, the delay was modest, the applicant had a potentially arguable case, and an extension was not plainly unobtainable. The applicant had not attempted to seek one. Leave refused for failure to exhaust remedies. (at [44])</li></ol><div class="highlight">"To hold otherwise would be to allow applicants to circumvent statutory appeal mechanisms simply by allowing the appeal period to lapse and then immediately filing for judicial review. This would undermine Parliament's intention in establishing the appeal regime." — Justice Audrey Lim at [40]</div>`
+  },
+  wongpart_exhaust: {
+    title: "Exhaustion of Remedies in Singapore Administrative Law — Update 2023",
+    meta: "WongPartnership Client Update · October 2023",
+    icon: "📰", iconBg: "rgba(201,168,76,0.15)", ocr: false,
+    classification: "EXTERNAL — LAW FIRM CLIENT UPDATE",
+    subtitle: "WongPartnership LLP — Administrative & Public Law, Regulatory Practice",
+    fields: [["Publication","WongPartnership Client Update"],["Date","October 2023"],["Authors","Partner; Associate, Administrative Law"],["Source","www.wongpartnership.com/publications"]],
+    body: `<h4>Summary</h4><p>This update examines recent High Court decisions on the exhaustion of remedies requirement in judicial review proceedings, with particular focus on <em>Loh Kah Chye v AG</em> [2023] SGHC 201 and its implications for practitioners advising clients who have missed statutory appeal deadlines.</p><h4>Key Takeaways</h4><ol><li><strong>No absolute rule:</strong> Missing a statutory appeal deadline does not automatically satisfy the exhaustion requirement. Where the appeal body has a discretion to grant extensions, applicants must consider whether to invoke that discretion first.</li><li><strong>Practical advice for clients:</strong> Clients who have missed a statutory appeal deadline should be advised to apply for an extension of time to the appeal body as a first step, even if the prospects are uncertain. A refused extension application strengthens the subsequent JR case by demonstrating that available remedies have been genuinely exhausted.</li><li><strong>Timing matters:</strong> The longer the delay, the stronger the argument that a JR application is premature if no attempt has been made to obtain an extension. Conversely, very long delays may make it easier to argue that an extension is "plainly unobtainable."</li></ol><div class="highlight">"After Loh Kah Chye, the safest course for practitioners is to apply to the appeal body for an extension of time before filing for judicial review, even where the chances of success appear modest. The cost of doing so is low; the cost of not doing so may be a refused leave application."</div>`
+  }
+};
+
+// ─────────────────────────────────────────────
+// QUERIES
+// ─────────────────────────────────────────────
+const sampleQueries = [
+  "To what extent does proportionality form the basis of judicial review under Singapore administrative law?",
+  "How may the Government rectify something that was done illegally in the past, but the Government now wants to recognise as legitimate?",
+  "In order to exhaust remedies for the purposes of judicial review, does that mean that even an out-of-time statutory appeal must be filed?"
+];
+
+const queryResults = [
+  // ── RESULT 0: Proportionality ──
+  {
+    query: sampleQueries[0],
+    answer: `<div class="answer-query" id="answerQuery"></div>
+    <div class="answer-text">
+      <p>Proportionality has gained <strong>significant but carefully circumscribed traction</strong> in Singapore administrative law, particularly since the landmark Court of Appeal decision in <span class="cite" onclick="openDoc('gg_v_sg')">GG v SG [2024] 2 SLR 1201</span>. The position remains distinct from the robust proportionality review applied in EU and ECHR jurisdictions.</p>
+      <h4>1. The Traditional Wednesbury Framework</h4>
+      <p>Singapore courts have historically applied <strong>Wednesbury unreasonableness</strong> as the primary ground for reviewing the substantive merits of administrative decisions. AGC's internal guidance note <span class="cite" onclick="openDoc('agc_jr_prop')">AG/LA/GM19/0341</span> reaffirms this as the baseline standard for advising on challenges to Ministerial discretion.</p>
+      <h4>2. The Emergence of Proportionality</h4>
+      <p>The High Court in <span class="cite" onclick="openDoc('syed_suhail')">Syed Suhail bin Syed Zin v AG [2021] 5 SLR 472</span> took a cautious step toward recognising proportionality as a standalone ground in the context of fundamental liberties under Part IV of the Constitution. The Court of Appeal confirmed in <span class="cite" onclick="openDoc('gg_v_sg')">GG v SG</span> that proportionality applies where a <em>constitutionally protected right</em> is engaged, but declined to extend it to purely administrative decisions not touching on such rights. This development was anticipated in AGC seminar notes <span class="cite" onclick="openDoc('agc_jr_sem')">AG/LS/GM23/012</span> and later noted in <span class="cite" onclick="openDoc('rajah_prop')">Rajah &amp; Tann Client Alert, March 2024</span>.</p>
+      <h4>3. Current Doctrinal Position</h4>
+      <ul>
+        <li>Where a <strong>fundamental constitutional right</strong> is engaged: proportionality applies, requiring necessity, suitability and fair balance (<span class="cite" onclick="openDoc('gg_v_sg')">GG v SG</span>).</li>
+        <li>Where <strong>no such right</strong> is engaged: Wednesbury remains applicable, though an <em>intensified</em> Wednesbury may apply in cases of significant personal impact.</li>
+        <li>In the context of <strong>legitimate expectations</strong>: proportionality considerations may inform whether frustration of an expectation is justified — see <span class="cite" onclick="openDoc('agc_jr_prop')">AG/LA/GM19/0341</span>.</li>
+      </ul>
+      <h4>4. Practical Implications for AGC</h4>
+      <p>AGC officers advising on JR risk should note that the proportionality inquiry, where applicable, is <strong>more intrusive</strong> than Wednesbury and may require the Government to demonstrate empirical justification. Cross-reference <span class="cite" onclick="openDoc('agc_jr_sem')">AG/LS/GM23/012</span> for internal guidance on structuring proportionality submissions.</p>
+    </div>`,
+    sources: [
+      { id: 'agc_jr_prop', num: '1', cls: '', label: 'AGC Past Advice', typeClass: 'type-agc', title: 'Ministerial Discretion & Grounds of Review', meta: 'AG/LA/GM19/0341 · Legal Advisory · 14 Aug 2019' },
+      { id: 'agc_jr_sem', num: '2', cls: '', label: 'AGC Seminar Note', typeClass: 'type-agc', title: 'Seminar Notes: Proportionality Post-2023', meta: 'AG/LS/GM23/012 · Dec 2023' },
+      { id: 'gg_v_sg', num: '3', cls: 'dark', label: 'CA Judgment', typeClass: 'type-court', title: 'GG v SG [2024] 2 SLR 1201', meta: 'Court of Appeal · [2024] SGCA 14' },
+      { id: 'syed_suhail', num: '4', cls: 'dark', label: 'HC Judgment', typeClass: 'type-court', title: 'Syed Suhail v AG [2021] 5 SLR 472', meta: 'High Court · [2021] SGHC 93' },
+      { id: 'rajah_prop', num: '5', cls: 'gold', label: 'Law Firm Newsletter', typeClass: 'type-ext', title: 'Proportionality in SG Admin Law', meta: 'Rajah & Tann Client Alert · Mar 2024' }
+    ]
+  },
+  // ── RESULT 1: Retrospective Validation ──
+  {
+    query: sampleQueries[1],
+    answer: `<div class="answer-query" id="answerQuery"></div>
+    <div class="answer-text">
+      <p>The Government has <strong>several legally recognised mechanisms</strong> for retrospectively legitimising acts that were done without legal authority, the most significant being retrospective validation legislation. AGC's advisory note <span class="cite" onclick="openDoc('agc_retro_val')">AG/LA/GM21/0088</span> sets out the full range of available options and the conditions under which each is appropriate.</p>
+      <h4>1. The Available Mechanisms</h4>
+      <p>There are four principal routes by which past illegality may be cured:</p>
+      <ol>
+        <li><strong>Retrospective validation legislation:</strong> Parliament enacts a statute deeming the past act to have been lawfully done. This is the most legally secure mechanism and has been used in Singapore on multiple occasions.</li>
+        <li><strong>Curative provisions in omnibus legislation:</strong> Validation clauses are inserted into an existing Act by amendment, curing identified past irregularities. See the worked example in <span class="cite" onclick="openDoc('agc_retro_eg')">AG/CIV/GM20/0055</span>.</li>
+        <li><strong>Prospective re-enactment:</strong> Parliament re-enacts the enabling power clearly and expressly. This cures future acts but does not legitimate the past ones, and is therefore only suitable where the Government can live with the legal invalidity of the past acts.</li>
+        <li><strong>Accepting the illegality and settling claims:</strong> Where the practical consequences of the illegality are limited, the Government may choose to acknowledge the defect, settle any resulting claims, and re-enact the power prospectively.</li>
+      </ol>
+      <h4>2. Constitutional Constraints on Retrospective Validation</h4>
+      <p>Retrospective validation legislation is constitutionally permissible in Singapore, but is subject to Art. 9(1) and Art. 12(1) of the Constitution. The Court of Appeal in <span class="cite" onclick="openDoc('lim_meng')">Lim Meng Suang v AG [2015] 1 SLR 26</span> confirmed that Parliament may legislate retrospectively provided it does not arbitrarily deprive persons of vested rights without rational basis. Academic commentary from Singapore Law Watch <span class="cite" onclick="openDoc('slw_retro')">December 2021</span> draws a useful distinction between permissible technical-cure legislation and more constitutionally suspect attempts to reverse adverse judicial findings.</p>
+      <h4>3. Drafting Guidance</h4>
+      <p>Officers drafting a validation provision should ensure it: (a) specifies the period of validation with precision; (b) preserves any rights that had accrued to third parties; (c) does not validate acts that were ultra vires on additional grounds; and (d) contains a savings clause for any person who had already obtained JR relief. For a worked model, see <span class="cite" onclick="openDoc('agc_retro_eg')">AG/CIV/GM20/0055</span>.</p>
+    </div>`,
+    sources: [
+      { id: 'agc_retro_val', num: '1', cls: '', label: 'AGC Past Advice', typeClass: 'type-agc', title: 'Retrospective Validation of Past Govt Acts', meta: 'AG/LA/GM21/0088 · Legal Advisory · 22 Mar 2021' },
+      { id: 'agc_retro_eg', num: '2', cls: '', label: 'AGC Worked Memo', typeClass: 'type-agc', title: 'Retrospective Cure — Worked Memorandum', meta: 'AG/CIV/GM20/0055 · Civil Division · Jul 2020' },
+      { id: 'lim_meng', num: '3', cls: 'dark', label: 'CA Judgment', typeClass: 'type-court', title: 'Lim Meng Suang v AG [2015] 1 SLR 26', meta: 'Court of Appeal · [2014] SGCA 53' },
+      { id: 'slw_retro', num: '4', cls: 'gold', label: 'Academic Commentary', typeClass: 'type-ext', title: 'Retrospective Legislation & the Rule of Law', meta: 'Singapore Law Watch · Dec 2021' }
+    ]
+  },
+  // ── RESULT 2: Exhaustion of Remedies ──
+  {
+    query: sampleQueries[2],
+    answer: `<div class="answer-query" id="answerQuery"></div>
+    <div class="answer-text">
+      <p>The short answer is <strong>no</strong> — an applicant is not categorically required to file a statutory appeal that is plainly out of time in order to satisfy the exhaustion requirement for judicial review. However, the position is more nuanced where the appeal body has a discretion to grant extensions of time, as the Court recently clarified in <span class="cite" onclick="openDoc('loh_kah_chye')">Loh Kah Chye v AG [2023] SGHC 201</span>. AGC's advisory note <span class="cite" onclick="openDoc('agc_exhaust')">AG/LA/GM22/0173</span> addresses this question in detail.</p>
+      <h4>1. The General Principle</h4>
+      <p>The exhaustion doctrine requires an applicant to pursue <em>available</em> alternative remedies before invoking the supervisory jurisdiction of the court. A statutory appeal that is plainly time-barred and for which no extension is realistically obtainable is not an "available" remedy. This principle was established in <span class="cite" onclick="openDoc('borissik')">Borissik Svetlana v URA [2009] 4 SLR(R) 1067</span> and remains good law.</p>
+      <h4>2. The Critical Qualification: Extension of Time</h4>
+      <p>The position is different where the statutory appeal body has a general power to grant extensions of time. In that case, the applicant may be expected to at least <em>attempt</em> to obtain an extension before filing for JR. In <span class="cite" onclick="openDoc('loh_kah_chye')">Loh Kah Chye</span>, the High Court refused leave for JR where the applicant had failed to apply for an extension of time from the regulatory tribunal before filing the JR application, even though the appeal period had expired. This approach is consistent with AGC's internal guidance in <span class="cite" onclick="openDoc('agc_exhaust2')">AG/CIV/GM23/0041</span>.</p>
+      <h4>3. Practical Guidance for AGC Officers</h4>
+      <p>When resisting a JR application from an applicant who has missed a statutory appeal deadline, officers should:</p>
+      <ul>
+        <li>Check whether the appeal body has a discretion to admit late appeals;</li>
+        <li>If yes, consider whether the applicant attempted to obtain an extension — if not, this is a strong exhaustion argument;</li>
+        <li>Assess how long the delay is and whether, on the facts, an extension was "plainly unobtainable";</li>
+        <li>Refer to the worked example in <span class="cite" onclick="openDoc('agc_exhaust2')">AG/CIV/GM23/0041</span> and the WongPartnership analysis in <span class="cite" onclick="openDoc('wongpart_exhaust')">October 2023</span>.</li>
+      </ul>
+      <h4>4. Summary</h4>
+      <p>An out-of-time appeal need not always be filed to exhaust remedies. But where the appeal body has an extension-of-time power, an applicant who simply lets time expire and immediately seeks JR — without even attempting to invoke that power — may find that the court refuses leave on exhaustion grounds.</p>
+    </div>`,
+    sources: [
+      { id: 'agc_exhaust', num: '1', cls: '', label: 'AGC Past Advice', typeClass: 'type-agc', title: 'Exhaustion of Remedies in JR', meta: 'AG/LA/GM22/0173 · Legal Advisory · 9 Sep 2022' },
+      { id: 'agc_exhaust2', num: '2', cls: '', label: 'AGC Worked Memo', typeClass: 'type-agc', title: 'Exhaustion & Extension of Time', meta: 'AG/CIV/GM23/0041 · Civil Division · Feb 2023' },
+      { id: 'loh_kah_chye', num: '3', cls: 'dark', label: 'HC Judgment', typeClass: 'type-court', title: 'Loh Kah Chye v AG [2023] SGHC 201', meta: 'High Court · [2023] SGHC 201' },
+      { id: 'borissik', num: '4', cls: 'dark', label: 'HC Judgment', typeClass: 'type-court', title: 'Borissik Svetlana v URA [2009] 4 SLR(R) 1067', meta: 'High Court · [2009] SGHC 154' },
+      { id: 'wongpart_exhaust', num: '5', cls: 'gold', label: 'Law Firm Update', typeClass: 'type-ext', title: 'Exhaustion of Remedies — Update 2023', meta: 'WongPartnership Client Update · Oct 2023' }
+    ]
+  }
+];
+
+// ─────────────────────────────────────────────
+// LOGIC
+// ─────────────────────────────────────────────
+function askSample(idx) {
+  document.getElementById('searchInput').value = sampleQueries[idx];
+  runSearch(idx);
+}
+
+function runSearch(forceIdx) {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+  const lb = document.getElementById('loadingBar');
+  lb.classList.add('active');
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('responseArea').style.display = 'none';
+  setTimeout(() => {
+    lb.classList.remove('active');
+    let idx = (forceIdx !== undefined) ? forceIdx : -1;
+    if (idx === -1) {
+      for (let i = 0; i < sampleQueries.length; i++) {
+        if (q.toLowerCase().includes(sampleQueries[i].substring(0,20).toLowerCase())) { idx = i; break; }
+      }
+      if (idx === -1) idx = 0;
+    }
+    renderResult(idx, q);
+  }, 1400);
+}
+
+function renderResult(idx, q) {
+  const r = queryResults[idx];
+  const ra = document.getElementById('responseArea');
+
+  // Build sources HTML
+  const grouped = { agc: [], court: [], ext: [] };
+  r.sources.forEach(s => {
+    if (s.typeClass === 'type-agc') grouped.agc.push(s);
+    else if (s.typeClass === 'type-court') grouped.court.push(s);
+    else grouped.ext.push(s);
+  });
+
+  function srcSection(title, dotCls, items) {
+    if (!items.length) return '';
+    return `<div class="sources-section">
+      <div class="sources-header"><div class="sdot ${dotCls}"></div>${title}</div>
+      ${items.map(s => `<div class="source-item" onclick="openDoc('${s.id}')">
+        <div class="source-num ${s.cls}">${s.num}</div>
+        <div class="source-info">
+          <div class="source-title">${s.title}</div>
+          <div class="source-meta">${s.meta}</div>
+          <span class="source-type ${s.typeClass}">${s.label}</span>
+        </div>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  ra.innerHTML = `
+    <div class="answer-panel">
+      <div class="answer-header">
+        <div class="answer-header-left">
+          <div class="ai-icon">AI-GC</div>
+          <div>
+            <h3>Ask AI-GC — Synthesised Analysis</h3>
+            <p>Grounded in AGC corpus &bull; eLitigation &bull; LawNet</p>
+          </div>
+        </div>
+        <div class="confidence-badge">Confidence: High</div>
+      </div>
+      <div class="answer-body">
+        ${r.answer}
+      </div>
+    </div>
+    <div class="sources-panel">
+      ${srcSection('AGC Internal Sources', 'sdot-agc', grouped.agc)}
+      ${srcSection('Court Authorities', 'sdot-court', grouped.court)}
+      ${srcSection('External Commentary', 'sdot-ext', grouped.ext)}
+    </div>`;
+
+  // Set the query italic block
+  const aq = ra.querySelector('#answerQuery');
+  if (aq) aq.textContent = '\u201c' + (q || r.query) + '\u201d';
+
+  ra.style.display = 'grid';
+}
+
+// ─────────────────────────────────────────────
+// MODAL
+// ─────────────────────────────────────────────
+function openDoc(id) {
+  const doc = docs[id];
+  if (!doc) return;
+  document.getElementById('modalTitle').textContent = doc.title;
+  document.getElementById('modalMeta').textContent = doc.meta;
+  const iconEl = document.getElementById('modalIcon');
+  iconEl.textContent = doc.icon;
+  iconEl.style.background = doc.iconBg;
+  document.getElementById('ocrBadge').style.display = doc.ocr ? 'flex' : 'none';
+  document.getElementById('modalContent').innerHTML = `
+    <div class="doc-stamp">
+      <div class="doc-stamp-logo">AI-GC</div>
+      <div class="doc-stamp-text"><strong>Attorney-General's Chambers — Ask AI-GC</strong><br>Retrieved ${new Date().toLocaleDateString('en-SG',{day:'numeric',month:'long',year:'numeric'})} &bull; Source verified</div>
+    </div>
+    <div class="doc-classification">${doc.classification}</div>
+    <div class="doc-title">${doc.title}</div>
+    <div class="doc-subtitle">${doc.subtitle}</div>
+    <div class="doc-meta-row">${doc.fields.map(([k,v])=>`<div class="doc-meta-item"><span>${k}: </span><strong>${v}</strong></div>`).join('')}</div>
+    <div class="doc-body">${doc.body}</div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(e) { if (e.target === document.getElementById('modalOverlay')) closeModalBtn(); }
+function closeModalBtn() { document.getElementById('modalOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalBtn(); });
+
+// Filter chips
+document.querySelectorAll('.filter-chip').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Enter to search
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runSearch(); }
+});
+</script>
+</body>
+</html>
